@@ -53,6 +53,18 @@
     <a class="direct" id="direct" href="#">Відкрити AR напряму<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""></a>
   </section>
 
+  <section id="cmp" style="display:none">
+    <h2>Порівняння файлів (iPhone, Safari)</h2>
+    <p class="note">Обидві кнопки відкривають AR однаково, різниця лише в тому, звідки файл.</p>
+    <p><a class="direct" rel="ar" id="cmpGH" href="https://baxden.github.io/mk-ar-test/bag-test.usdz#allowsContentScaling=0">1. Файл з GitHub<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""></a></p>
+    <p><a class="direct" rel="ar" id="cmpHS" href="https://miykamin.com.ua/content/uploads/files/bag-test.usdz#allowsContentScaling=0">2. Файл з сайту клієнта<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""></a></p>
+  </section>
+
+  <section>
+    <h2>Тест 2: AR прямо в браузері Instagram</h2>
+    <p><a class="direct" href="ar8.html">Відкрити тест 2</a></p>
+  </section>
+
   <section id="iosv" style="display:none">
     <h2>Варіанти для iPhone в Instagram (натисніть по черзі)</h2>
     <p class="note">Після кожного поверніться і запишіть, що сталося.</p>
@@ -130,6 +142,7 @@
   ext.addEventListener('click', function () { log.push('open-ext'); diag(); });
 
   if (isIOS) {
+    document.getElementById('cmp').style.display = 'block';
     document.getElementById('iosv').style.display = 'block';
     var xs = 'x-safari-' + location.href.split('#')[0];
     document.getElementById('vA').href = xs;

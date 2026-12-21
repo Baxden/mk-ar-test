@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- This product includes the XR Engine software developed by Niantic Spatial, Inc. -->
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>AR test 8W</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; }
+  #camerafeed { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #ui { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 16px 22px; background: linear-gradient(transparent, rgba(0,0,0,.75)); text-align: center; }
+  #msg { margin: 0 0 10px; font-size: 16px; font-weight: 600; text-shadow: 0 1px 3px #000; }
+  button { border: 0; border-radius: 999px; background: #fff; color: #1d1b19; padding: 12px 20px; font-size: 16px; font-weight: 600; }
+  #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: #f4f1ec; color: #1d1b19; text-align: center; }
+  #start button { background: #1d1b19; color: #fff; }
+  #diag { position: fixed; top: 8px; left: 8px; right: 8px; font: 11px/1.3 monospace; background: rgba(0,0,0,.55); padding: 6px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="camerafeed"></canvas>
+<div id="start">
+  <b style="font-size:18px">Тест 2: AR прямо в браузері</b>
+  <div>Тимчасова груба модель. Камера і рух телефону потрібні для примірки.</div>
+  <button id="go" type="button">Запустити камеру</button>
+  <div id="startNote" style="font-size:13px;color:#6b645c"></div>
+</div>
+<div id="ui" style="display:none">
+  <p id="msg">Завантаження…</p>
+  <button id="reset" type="button" style="display:none">Поставити заново</button>
+</div>
+<pre id="diag"></pre>
+<script type="module">
+import * as THREE_NS from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+window.THREE = Object.assign({}, THREE_NS);
+const THREE = window.THREE;
+
+const ua = navigator.userAgent;
+const app = /Instagram/i.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB|FBIOS/i.test(ua) ? 'Facebook' : /CriOS/i.test(ua) ? 'Chrome iOS' : /Safari/i.test(ua) && /iPhone|iPad/.test(ua) ? 'Safari' : /Android/.test(ua) ? 'Android' : 'other';
+const log = [];
+const diagEl = document.getElementById('diag');
+let hitsInfo = '—', placed = false, camY = null;
+function diag() { diagEl.textContent = 'Браузер: ' + app + ' | масштаб: absolute\nКамера над підлогою: ' + (camY == null ? '—' : camY.toFixed(2) + ' м') + ' | дотик: ' + hitsInfo + '\nПодії: ' + log.slice(-8).join(', '); }
+const say = t => { document.getElementById('msg').textContent = t; };
+diag();
+window.addEventListener('error', e => { log.push('err:' + (e.message || '').slice(0, 60)); diag(); });
+
+// load the model in advance
+let bag = null;
+new GLTFLoader().load('bag-test.glb', g => { bag = g.scene; bag.visible = false; log.push('glb'); diag(); }, undefined, () => { log.push('glb-fail'); diag(); });
+
+function loadXR() {
+  return new Promise((res, rej) => {
+    if (window.XR8) return res();
+    window.addEventListener('xrloaded', () => res(), { once: true });
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js';
+    s.async = true; s.crossOrigin = 'anonymous'; s.setAttribute('data-preload-chunks', 'slam');
+    s.onerror = () => rej(new Error('xr.js'));
+    document.head.appendChild(s);
+  });
+}
+
+document.getElementById('go').addEventListener('click', async () => {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+      const r = await DeviceMotionEvent.requestPermission(); log.push('motion:' + r);
+      if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { log.push('orient:' + await DeviceOrientationEvent.requestPermission()); }
+    }
+  } catch (e) { log.push('motion-err'); }
+  document.getElementById('startNote').textContent = 'Завантаження AR-рушія…';
+  diag();
+  try { await loadXR(); log.push('xr8'); } catch (e) { document.getElementById('startNote').textContent = 'Не вдалося завантажити AR-рушій.'; log.push('xr8-fail'); diag(); return; }
+  start();
+});
+
+function start() {
+  const XR8 = window.XR8;
+  document.getElementById('start').style.display = 'none';
+  document.getElementById('ui').style.display = 'block';
+  say('Повільно поведіть телефоном вліво-вправо, дивлячись на підлогу');
+  XR8.XrController.configure({ scale: 'absolute', disableWorldTracking: false });
+
+  const sceneModule = {
+    name: 'bag-scene',
+    onStart: ({ canvasWidth, canvasHeight }) => {
+      const { scene, camera, renderer } = XR8.Threejs.xrScene();
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2.2));
+      const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(1, 3, 2); scene.add(d);
+      // soft round contact shadow
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 10, 64, 64, 64);
+      gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2; shadow.visible = false; scene.add(shadow);
+      const holder = new THREE.Group(); scene.add(holder);
+      const tryAddBag = () => { if (bag && !bag.parent) holder.add(bag); };
+      camera.position.set(0, 1.5, 0);
+      XR8.XrController.updateCameraProjectionMatrix({ origin: camera.position, facing: camera.quaternion });
+
+      const place = (x, y) => {
+        const types = ['DETECTED_SURFACE', 'ESTIMATED_SURFACE', 'FEATURE_POINT'];
+        const hits = XR8.XrController.hitTest(x, y, types);
+        hitsInfo = hits.length ? hits[0].type + ' ' + hits[0].distance.toFixed(2) + ' м' : 'немає точок';
+        diag();
+        if (!hits.length) { say('Не бачу підлоги. Поведіть телефоном і торкніться підлоги ще раз'); return; }
+        tryAddBag();
+        if (!bag) { say('Модель ще вантажиться…'); return; }
+        const p = hits[0].position;
+        holder.position.set(p.x, p.y, p.z);
+        // face the bag front towards the camera (rotate around Y only)
+        const dx = camera.position.x - p.x, dz = camera.position.z - p.z;
+        holder.rotation.set(0, Math.atan2(dx, dz), 0);
+        bag.visible = true;
+        shadow.position.set(p.x, p.y + 0.002, p.z); shadow.rotation.z = -holder.rotation.y; shadow.visible = true;
+        placed = true; log.push('placed'); diag();
+        say('Сумка 50 × 30 × 30 см. Торкніться іншого місця, щоб пересунути');
+        document.getElementById('reset').style.display = 'inline-block';
+      };
+      const canvas = document.getElementById('camerafeed');
+      canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) place(e.touches[0].clientX / window.innerWidth, e.touches[0].clientY / window.innerHeight); }, { passive: true });
+      canvas.addEventListener('click', e => place(e.clientX / window.innerWidth, e.clientY / window.innerHeight));
+      document.getElementById('reset').addEventListener('click', () => {
+        XR8.XrController.recenter(); if (bag) bag.visible = false; shadow.visible = false; placed = false; log.push('recenter'); diag();
+        say('Поведіть телефоном і торкніться підлоги');
+      });
+      log.push('start ' + canvasWidth + 'x' + canvasHeight); diag();
+    },
+    onUpdate: ({ processCpuResult }) => {
+      const r = processCpuResult && processCpuResult.reality;
+      if (r && r.position) {
+        const y = r.position.y;
+        if (camY === null || Math.abs(camY - y) > 0.02) { camY = y; diag(); }
+        if (!placed && r.trackingStatus === 'NORMAL' && !log.includes('tracking')) { log.push('tracking'); say('Торкніться підлоги там, де має стояти сумка'); diag(); }
+      }
+    },
+    onCameraStatusChange: ({ status }) => { log.push('cam:' + status); diag(); if (status === 'failed') say('Камера недоступна в цьому браузері'); },
+    onException: e => { log.push('ex:' + String(e && e.message || e).slice(0, 60)); diag(); },
+  };
+
+  XR8.addCameraPipelineModules([
+    XR8.GlTextureRenderer.pipelineModule(),
+    XR8.Threejs.pipelineModule(),
+    XR8.XrController.pipelineModule(),
+    sceneModule,
+  ]);
+  const canvas = document.getElementById('camerafeed');
+  canvas.width = window.innerWidth * devicePixelRatio; canvas.height = window.innerHeight * devicePixelRatio;
+  XR8.run({ canvas, allowedDevices: XR8.XrConfig.device().MOBILE });
+}
+</script>
+</body>
+</html>
