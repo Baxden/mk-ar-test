@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AR test</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1d1b19; background: #f4f1ec; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 18px; margin: 4px 0 2px; }
+  .note { font-size: 13px; color: #6b645c; margin: 0 0 12px; }
+  model-viewer { width: 100%; height: 420px; background: #e9e4dc; border-radius: 12px; --poster-color: #e9e4dc; }
+  .ar-btn { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); border: 0; border-radius: 999px;
+    background: #1d1b19; color: #fff; padding: 12px 20px; font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .sub { text-align: center; font-size: 13px; color: #6b645c; margin: 8px 0 16px; }
+  .hint { display: none; background: #fff7e0; border: 1px solid #e7cf86; border-radius: 10px; padding: 12px; margin: 0 0 16px; font-size: 15px; }
+  .hint button { margin-top: 8px; border: 1px solid #1d1b19; background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+  section { background: #fff; border-radius: 10px; padding: 12px; margin: 0 0 12px; }
+  section h2 { font-size: 15px; margin: 0 0 6px; }
+  .direct { display: inline-block; padding: 10px 14px; border-radius: 8px; background: #1d1b19; color: #fff; text-decoration: none; }
+  .direct img { display: none; }
+  pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; background: #f4f1ec; padding: 8px; border-radius: 6px; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Технічний тест AR</h1>
+  <p class="note">Тимчасова груба модель, тільки для перевірки запуску AR. Не фінальний вигляд товару.</p>
+
+  <div class="hint" id="hint">
+    <b>У цьому браузері примірка не відкривається.</b><br>
+    Відкрийте сторінку в <span id="hintBrowser">Safari або Chrome</span>: меню «⋯» вгорі → «Відкрити в браузері».
+    <br><a id="openExt" class="direct" href="#" style="margin-top:8px">Відкрити в <span id="extName">браузері</span></a>
+    <br><button type="button" id="copy">Скопіювати посилання</button>
+  </div>
+
+  <model-viewer id="mv"
+    src="bag-test.glb" ios-src="bag-test.usdz"
+    alt="Тестова 3D-модель сумки 50 × 30 × 30 см"
+    ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+    camera-controls touch-action="pan-y" camera-orbit="25deg 70deg auto"
+    shadow-intensity="1" exposure="1.1" environment-image="neutral">
+    <button slot="ar-button" class="ar-btn">Подивитися біля свого каміна</button>
+  </model-viewer>
+  <p class="sub">Сумка в натуральну величину, 50 × 30 × 30 см</p>
+
+  <section>
+    <h2>Резервний тест: пряме посилання</h2>
+    <p class="note" id="directNote">Якщо кнопка вище не з'явилась, натисніть це.</p>
+    <a class="direct" id="direct" href="#">Відкрити AR напряму<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""></a>
+  </section>
+
+  <section id="iosv" style="display:none">
+    <h2>Варіанти для iPhone в Instagram (натисніть по черзі)</h2>
+    <p class="note">Після кожного поверніться і запишіть, що сталося.</p>
+    <p><a class="direct v" data-v="A" id="vA" href="#">A. Safari (x-safari, посилання)</a></p>
+    <p><a class="direct v" data-v="B" id="vB" href="#">B. Safari (x-safari, скрипт)</a></p>
+    <p><a class="direct v" data-v="C" id="vC" href="#" target="_blank">C. Safari (x-safari, нова вкладка)</a></p>
+    <p><a class="direct v" data-v="D" id="vD" href="bag-test.usdz">D. Файл USDZ звичайним переходом</a></p>
+    <p><a class="direct v" data-v="E" id="vE" href="#">E. Chrome (якщо встановлений)</a></p>
+    <p><a class="direct v" data-v="F" id="vF" href="#">F. Safari (window.open, _blank)</a></p>
+    <p><a class="direct v" data-v="G" id="vG" href="#">G. Firefox</a></p>
+    <p><a class="direct v" data-v="H" id="vH" href="#">H. Edge</a></p>
+    <p><a class="direct v" data-v="I" id="vI" href="#">I. Brave</a></p>
+    <p><a class="direct v" data-v="J" id="vJ" href="#">J. DuckDuckGo</a></p>
+    <p><a class="direct v" data-v="K" id="vK" href="#">K. Opera</a></p>
+    <h2 style="margin-top:14px">Камера і датчики всередині Instagram</h2>
+    <p><button type="button" class="direct" id="tCam">L. Дозволити камеру</button></p>
+    <p><button type="button" class="direct" id="tMot">M. Дозволити датчики руху</button></p>
+    <video id="camv" playsinline muted style="width:100%;display:none;border-radius:8px"></video>
+  </section>
+
+  <section>
+    <h2>Діагностика (зробіть скріншот)</h2>
+    <pre id="diag">…</pre>
+  </section>
+</main>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var app = /Instagram/i.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB|FBIOS/i.test(ua) ? 'Facebook' :
+            /CriOS/i.test(ua) ? 'Chrome iOS' : /EdgiOS|EdgA/i.test(ua) ? 'Edge' :
+            /SamsungBrowser/i.test(ua) ? 'Samsung Internet' : isIOS && /Safari/i.test(ua) ? 'Safari' :
+            isAndroid && /Chrome/i.test(ua) ? 'Chrome' : 'other';
+  var relAR = (function () { try { return document.createElement('a').relList.supports('ar'); } catch (e) { return false; } })();
+  var mv = document.getElementById('mv');
+  var log = [];
+  function diag() {
+    document.getElementById('diag').textContent =
+      'Пристрій: ' + (isIOS ? 'iPhone/iPad' : isAndroid ? 'Android' : 'інший') + '\n' +
+      'Браузер: ' + app + '\n' +
+      'Модель завантажилась: ' + (mv.loaded ? 'так' : 'ні') + '\n' +
+      'canActivateAR: ' + mv.canActivateAR + '\n' +
+      'iOS Quick Look (rel=ar): ' + relAR + '\n' +
+      'Режим AR: ' + mv.getAttribute('ar-modes') + '\n' +
+      'Події: ' + (log.join(', ') || '—') + '\n\n' + ua;
+  }
+  mv.addEventListener('load', function () { log.push('load'); setTimeout(update, 300); });
+  mv.addEventListener('error', function (e) { log.push('error'); diag(); });
+  mv.addEventListener('ar-status', function (e) { log.push('ar:' + e.detail.status); diag(); });
+  mv.addEventListener('ar-tracking', function (e) { log.push('track:' + e.detail.status); diag(); });
+
+  // direct fallback links
+  var a = document.getElementById('direct');
+  var abs = function (f) { return new URL(f, location.href).href; };
+  if (isIOS) {
+    a.setAttribute('rel', 'ar');
+    a.href = abs('bag-test.usdz') + '#allowsContentScaling=0';
+  } else if (isAndroid) {
+    a.href = 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(abs('bag-test.glb')) +
+      '&mode=ar_preferred&resizable=false&title=' + encodeURIComponent('AR test') +
+      '#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=' +
+      encodeURIComponent(location.href) + ';end;';
+  } else {
+    a.style.display = 'none';
+    document.getElementById('directNote').textContent = 'На комп\'ютері AR немає, лише обертання моделі.';
+  }
+  a.addEventListener('click', function () { log.push('direct-click'); diag(); });
+
+  // ?mode=sv → prefer Google Scene Viewer over WebXR on Android
+  if (/[?&]mode=sv/.test(location.search)) mv.setAttribute('ar-modes', 'scene-viewer webxr quick-look');
+  var ext = document.getElementById('openExt');
+  if (isIOS) { ext.href = 'x-safari-' + location.href; document.getElementById('extName').textContent = 'Safari'; }
+  else if (isAndroid) { ext.href = 'intent://' + location.href.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; document.getElementById('extName').textContent = 'Chrome'; }
+  ext.addEventListener('click', function () { log.push('open-ext'); diag(); });
+
+  if (isIOS) {
+    document.getElementById('iosv').style.display = 'block';
+    var xs = 'x-safari-' + location.href.split('#')[0];
+    document.getElementById('vA').href = xs;
+    document.getElementById('vC').href = xs;
+    document.getElementById('vB').addEventListener('click', function (e) { e.preventDefault(); window.location.href = xs; });
+    document.getElementById('vE').href = location.href.replace(/^https:/, 'googlechromes:').split('#')[0];
+    var u = location.href.split('#')[0], hostPath = u.replace(/^https:\/\//, '');
+    document.getElementById('vF').addEventListener('click', function (e) { e.preventDefault(); window.open(xs, '_blank'); });
+    document.getElementById('vG').href = 'firefox://open-url?url=' + encodeURIComponent(u);
+    document.getElementById('vH').href = 'microsoft-edge-https://' + hostPath;
+    document.getElementById('vI').href = 'brave://open-url?url=' + encodeURIComponent(u);
+    document.getElementById('vJ').href = 'ddgQuickLink://' + hostPath;
+    document.getElementById('vK').href = 'opera://open-url?url=' + encodeURIComponent(u);
+    document.getElementById('tCam').addEventListener('click', function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { log.push('cam:no-api'); diag(); return; }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (st) {
+        var v = document.getElementById('camv'); v.style.display = 'block'; v.srcObject = st; v.play(); log.push('cam:ok'); diag();
+      }, function (err) { log.push('cam:' + err.name); diag(); });
+    });
+    document.getElementById('tMot').addEventListener('click', function () {
+      var got = false;
+      function listen() { window.addEventListener('devicemotion', function h(ev) { if (!got && ev.accelerationIncludingGravity) { got = true; log.push('motion:data'); diag(); window.removeEventListener('devicemotion', h); } }); setTimeout(function () { if (!got) { log.push('motion:no-data'); diag(); } }, 3000); }
+      if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+        DeviceMotionEvent.requestPermission().then(function (r) { log.push('motion:' + r); diag(); if (r === 'granted') listen(); }, function (e) { log.push('motion:err'); diag(); });
+      } else { log.push('motion:no-permission-api'); diag(); listen(); }
+    });
+    [].forEach.call(document.querySelectorAll('.v'), function (el) { el.addEventListener('click', function () { log.push('v' + el.dataset.v); diag(); }); });
+  }
+
+  function update() {
+    diag();
+    var blocked = (!mv.canActivateAR || app === 'Instagram' || app === 'Facebook') && (isIOS || isAndroid);
+    if (blocked) {
+      document.getElementById('hint').style.display = 'block';
+      document.getElementById('hintBrowser').textContent = isIOS ? 'Safari' : 'Chrome';
+    }
+  }
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject())
+      .then(function () { b.textContent = 'Скопійовано'; }, function () { prompt('Скопіюйте посилання:', location.href); });
+  });
+  diag();
+  setTimeout(update, 2500);
+})();
+</script>
+</body>
+</html>
