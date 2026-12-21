@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>3D-перегляд сумки для дров (тест)</title>
+<style>
+  :root { --ink:#1d1d1b; --muted:#6b6b66; --line:#e4e2dc; --accent:#1d1d1b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:#fff; }
+  main { max-width:980px; margin:0 auto; padding:20px 16px 48px; }
+  .note { font-size:13px; color:var(--muted); background:#f6f5f1; border-radius:10px; padding:10px 12px; margin-bottom:18px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .filler { height:120vh; border:1px dashed var(--line); border-radius:14px; display:flex; align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:16px; margin-bottom:24px; }
+
+  /* 3D block */
+  .viewer { position:relative; width:100%; aspect-ratio:1/1; max-height:640px; background:#f3f2ee; border-radius:16px; overflow:hidden; }
+  @media (min-width:700px) { .viewer { aspect-ratio:4/3; } }
+  .viewer img.poster, .viewer model-viewer { position:absolute; inset:0; width:100%; height:100%; }
+  .viewer img.poster { object-fit:contain; }
+  model-viewer { --poster-color:transparent; --progress-bar-color:#1d1d1b; background:transparent; }
+  .badge { position:absolute; left:12px; top:12px; z-index:5; font-size:12px; background:rgba(255,255,255,.9); border-radius:999px; padding:5px 10px; color:var(--muted); pointer-events:none; }
+  .ar-btn { display:block; width:100%; margin:12px 0 0; padding:15px 18px; border:0; border-radius:12px; background:var(--accent); color:#fff; font:600 16px/1.2 inherit; font-family:inherit; cursor:pointer; }
+  .ar-btn:active { opacity:.85; }
+  .ar-btn svg { vertical-align:-4px; margin-right:8px; }
+  .size { font-size:14px; color:var(--muted); margin:8px 0 0; text-align:center; }
+
+  .panel { display:none; margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:14px; font-size:15px; }
+  .panel.show { display:block; }
+  .panel p { margin:0 0 10px; }
+  .panel .btn2 { display:inline-block; padding:11px 14px; border-radius:10px; background:#1d1d1b; color:#fff; text-decoration:none; font-weight:600; margin:0 8px 8px 0; }
+  .panel .btn3 { display:inline-block; padding:11px 14px; border-radius:10px; border:1px solid #1d1d1b; color:#1d1d1b; background:#fff; font:600 15px inherit; font-family:inherit; margin:0 8px 8px 0; cursor:pointer; }
+  #qr { margin:6px 0 0; }
+  #qr img, #qr svg { width:180px; height:180px; }
+
+  details.diag { margin-top:28px; font-size:13px; color:var(--muted); }
+  details.diag pre { white-space:pre-wrap; word-break:break-all; background:#f6f5f1; border-radius:8px; padding:10px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="note">Тестова сторінка. Не для покупців, у пошуку не з'являється. На сайт магазину нічого не додано.</div>
+  <h1>Шкіряна сумка для дров</h1>
+  <p class="sub">Покрутіть модель пальцем або мишею, наблизьте двома пальцями або коліщатком.</p>
+
+  <div class="filler" id="filler">Тут на сайті був би опис товару.<br>Прокрутіть нижче: 3D-модель почне завантажуватися лише тоді, коли блок наблизиться до екрана.</div>
+
+  <section id="product3d">
+    <div class="viewer" id="viewer">
+      <img class="poster" id="posterImg" src="poster.webp" alt="Шкіряна сумка для дров" width="1200" height="1200" loading="lazy" decoding="async">
+      <span class="badge" id="badge">3D</span>
+      <!-- model-viewer вставляється скриптом, коли блок у полі зору -->
+    </div>
+    <button class="ar-btn" id="arBtn" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Подивитися у своєму інтер'єрі
+    </button>
+    <p class="size">Корпус 50 × 30 × 30 см, дрова виступають над краєм. На підлозі сумка стане в реальному розмірі.</p>
+
+    <!-- комп'ютер: QR-код -->
+    <div class="panel" id="pDesktop">
+      <p>Примірка працює на телефоні. Наведіть камеру телефона на код, відкрийте сторінку і натисніть кнопку ще раз.</p>
+      <div id="qr"></div>
+    </div>
+    <!-- Instagram / Facebook -->
+    <div class="panel" id="pInApp">
+      <p id="inAppText"></p>
+      <a class="btn2" id="openExt" href="#">Відкрити в браузері</a>
+      <button class="btn3" id="copyLink" type="button">Скопіювати посилання</button>
+      <p id="inAppHint" style="font-size:14px;color:#6b6b66;margin:4px 0 0"></p>
+    </div>
+    <!-- AR недоступна -->
+    <div class="panel" id="pNoAR">
+      <p>На цьому телефоні примірка в кімнаті недоступна. Модель можна покрутити і наблизити вище.</p>
+    </div>
+  </section>
+
+  <details class="diag">
+    <summary>Технічні дані для перевірки</summary>
+    <pre id="diag">—</pre>
+  </details>
+</main>
+
+<script>
+(function () {
+  var MV_SRC = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js';
+  var GLB = 'bag-v3.glb', USDZ = 'bag-v3.usdz';
+  var ua = navigator.userAgent;
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var isMobile = isIOS || isAndroid;
+  var app = /Instagram/i.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB|FBIOS/i.test(ua) ? 'Facebook' : '';
+  var viewer = document.getElementById('viewer');
+  var arBtn = document.getElementById('arBtn');
+  var mv = null, scriptState = 'не завантажено', log = [], t0 = performance.now();
+
+  function ev(s) { log.push(Math.round(performance.now() - t0) + ' мс: ' + s); diag(); }
+  function diag() {
+    document.getElementById('diag').textContent =
+      'Пристрій: ' + (isIOS ? 'iPhone/iPad' : isAndroid ? 'Android' : 'комп\'ютер') + (app ? ', всередині ' + app : '') + '\n' +
+      'Скрипт 3D: ' + scriptState + '\n' +
+      'Примірка доступна (canActivateAR): ' + (mv ? mv.canActivateAR : '—') + '\n' +
+      'Події:\n  ' + log.join('\n  ') + '\n' +
+      'UA: ' + ua;
+  }
+
+  function show(id) {
+    ['pDesktop', 'pInApp', 'pNoAR'].forEach(function (p) { document.getElementById(p).classList.toggle('show', p === id); });
+    if (id) document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* 1. Ліниве завантаження: скрипт і модель тільки коли блок біля екрана */
+  function loadViewer() {
+    if (mv) return;
+    scriptState = 'завантажується';
+    ev('блок у полі зору, вантажу 3D');
+    var s = document.createElement('script');
+    s.type = 'module'; s.src = MV_SRC;
+    s.onload = function () { scriptState = 'готовий'; diag(); };
+    s.onerror = function () { scriptState = 'помилка'; ev('скрипт model-viewer не завантажився'); };
+    document.head.appendChild(s);
+
+    mv = document.createElement('model-viewer');
+    var attrs = {
+      src: GLB,
+      'ios-src': USDZ,
+      alt: 'Шкіряна сумка для дров, 3D-модель',
+      loading: 'eager', reveal: 'auto',
+      'camera-controls': '', 'touch-action': 'pan-y',
+      'interaction-prompt': 'auto',
+      'auto-rotate': '', 'auto-rotate-delay': '2500', 'rotation-per-second': '18deg',
+      'camera-orbit': '30deg 72deg auto',
+      'min-camera-orbit': 'auto 0deg 0.35m',
+      'max-camera-orbit': 'auto 100deg 2.2m',
+      'min-field-of-view': '10deg',
+      'interpolation-decay': '120',
+      'shadow-intensity': '1', 'shadow-softness': '0.8',
+      'tone-mapping': 'neutral', exposure: '1',
+      ar: '', 'ar-modes': 'webxr scene-viewer quick-look',
+      'ar-scale': 'fixed', 'ar-placement': 'floor'
+    };
+    if (/[?&]mode=sv\b/.test(location.search)) attrs['ar-modes'] = 'scene-viewer webxr quick-look';
+    Object.keys(attrs).forEach(function (k) { mv.setAttribute(k, attrs[k]); });
+    /* Своя кнопка нижче, вбудовану ховаємо */
+    var hidden = document.createElement('span'); hidden.slot = 'ar-button'; hidden.style.display = 'none';
+    mv.appendChild(hidden);
+    viewer.appendChild(mv);
+
+    mv.addEventListener('progress', function (e) { if (e.detail.totalProgress === 1) ev('модель завантажена'); });
+    mv.addEventListener('load', function () {
+      document.getElementById('posterImg').style.display = 'none';
+      document.getElementById('badge').textContent = '3D · крутіть';
+      ev('показано, canActivateAR=' + mv.canActivateAR);
+    });
+    mv.addEventListener('error', function (e) { ev('помилка моделі: ' + (e.detail && e.detail.type)); });
+    mv.addEventListener('ar-status', function (e) { ev('AR: ' + e.detail.status); });
+    mv.addEventListener('ar-tracking', function (e) { ev('AR tracking: ' + e.detail.status); });
+  }
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); loadViewer(); }
+    }, { rootMargin: '300px 0px' });
+    io.observe(viewer);
+  } else { loadViewer(); }
+
+  /* 2. Кнопка «Подивитися у своєму інтер'єрі» */
+  function openInApp() {
+    var ext = document.getElementById('openExt');
+    if (isIOS) {
+      document.getElementById('inAppText').textContent = 'У ' + app + ' примірка на iPhone не запускається. Відкрийте сторінку в Chrome або Safari.';
+      ext.textContent = 'Відкрити в Chrome';
+      ext.href = location.href.replace(/^https:/, 'googlechromes:').split('#')[0];
+      document.getElementById('inAppHint').textContent = 'Немає Chrome? Натисніть ⋯ вгорі праворуч → «Відкрити в зовнішньому браузері», або скопіюйте посилання і вставте в Safari.';
+    } else {
+      document.getElementById('inAppText').textContent = 'У ' + app + ' примірка не запускається. Відкрийте сторінку в Chrome.';
+      ext.textContent = 'Відкрити в Chrome';
+      ext.href = 'intent://' + location.href.replace(/^https?:\/\//, '').split('#')[0] + '#Intent;scheme=https;package=com.android.chrome;end';
+      document.getElementById('inAppHint').textContent = 'Телефон може двічі запитати дозвіл. Натисніть «Продовжити».';
+    }
+    show('pInApp');
+  }
+
+  function showQR() {
+    show('pDesktop');
+    var box = document.getElementById('qr');
+    if (box.childNodes.length) return;
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+    s.onload = function () {
+      var q = qrcode(0, 'M'); q.addData(location.href.split('#')[0]); q.make();
+      box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    };
+    document.head.appendChild(s);
+  }
+
+  arBtn.addEventListener('click', function () {
+    ev('натиснуто кнопку примірки');
+    if (!isMobile) { showQR(); return; }
+    if (app) { openInApp(); return; }
+    if (isIOS) {
+      /* iPhone: AR Quick Look напряму, незалежно від 3D-скрипта */
+      var a = document.createElement('a');
+      if (!(a.relList && a.relList.supports && a.relList.supports('ar'))) { show('pNoAR'); ev('Quick Look недоступний'); return; }
+      a.rel = 'ar'; a.href = USDZ + '#allowsContentScaling=0';
+      a.appendChild(document.createElement('img'));
+      show(null); ev('Quick Look'); a.click(); return;
+    }
+    if (!mv) loadViewer();
+    function go() {
+      arBtn.innerHTML = arLabel;
+      if (mv.canActivateAR) { show(null); mv.activateAR(); }
+      else { show('pNoAR'); ev('AR недоступна'); }
+    }
+    if (mv.loaded) { go(); return; }
+    arBtn.textContent = 'Завантажую модель…';
+    mv.addEventListener('load', function f() { mv.removeEventListener('load', f); go(); });
+  });
+  var arLabel = arBtn.innerHTML;
+
+  document.getElementById('copyLink').addEventListener('click', function () {
+    var b = this, url = location.href.split('#')[0];
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { b.textContent = 'Скопійовано'; },
+      function () { prompt('Скопіюйте посилання:', url); });
+  });
+
+  diag();
+})();
+</script>
+</body>
+</html>
