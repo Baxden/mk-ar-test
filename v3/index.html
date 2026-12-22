@@ -202,10 +202,11 @@
     if (isIOS) {
       /* iPhone: AR Quick Look напряму, незалежно від 3D-скрипта */
       var a = document.createElement('a');
-      if (!(a.relList && a.relList.supports && a.relList.supports('ar'))) { show('pNoAR'); ev('Quick Look недоступний'); return; }
-      a.rel = 'ar'; a.href = USDZ + '#allowsContentScaling=0';
-      a.appendChild(document.createElement('img'));
-      show(null); ev('Quick Look'); a.click(); return;
+      var other = /CriOS\/|EdgiOS\/|FxiOS\/|GSA\/|DuckDuckGo\//.test(ua);
+      if (!other && !(a.relList && a.relList.supports && a.relList.supports('ar'))) { show('pNoAR'); ev('Quick Look недоступний'); return; }
+      a.setAttribute('rel', 'ar'); a.setAttribute('href', USDZ + '#allowsContentScaling=0');
+      a.appendChild(document.createElement('img')); a.style.display = 'none'; document.body.appendChild(a);
+      show(null); ev('Quick Look'); a.click(); setTimeout(function () { a.remove(); }, 1000); return;
     }
     if (!mv) loadViewer();
     function go() {

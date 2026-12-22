@@ -25,6 +25,8 @@
 #mk-av .m3p p{margin:0}
 #mk-av .m3p .avbtn{height:52px}
 #mk-av .m3qr svg{width:168px;height:168px;display:block}
+#mk-av .m3steps{margin:0;padding-left:22px;display:grid;gap:6px}
+#mk-av .m3steps li{padding-left:2px}
 #mk-av .m3p .m3copy{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-align:left;cursor:pointer}
 </style>
 <script>
@@ -36,7 +38,9 @@
   var ua=navigator.userAgent,
       isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
       isAndroid=/Android/i.test(ua), isPhone=isIOS||isAndroid,
-      inApp=/Instagram/i.test(ua)?'Instagram':/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'Facebook':'';
+      inApp=/Instagram/i.test(ua)?'Instagram':/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'Facebook':'',
+      iosOtherBrowser=/CriOS\/|EdgiOS\/|FxiOS\/|GSA\/|DuckDuckGo\//.test(ua),
+      wantAnchor=location.hash==='#view3d';
   var AR_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M12 6.5l5 2.8v5.4l-5 2.8-5-2.8V9.3z"/><path d="M7 9.3l5 2.8 5-2.8M12 12.1v5.4"/></svg>';
   var HTML=
    '<section class="wrap sec" id="view3d" aria-label="Сумка в 3D">'+
@@ -44,7 +48,7 @@
     '<div class="m3h"><div class="kicker">3D</div><h2>Роздивіться її з&nbsp;усіх боків.</h2>'+
      '<p>'+(isPhone?'Поверніть сумку пальцем. Розведіть два пальці, щоб побачити шви і заклепки зблизька.':'Поверніть сумку мишею. Кнопки + і − наближають, щоб побачити шви і заклепки.')+'</p></div>'+
     '<div class="m3v"><div class="m3stage" id="m3stage">'+
-     '<img src="'+POSTER+'" alt="Шкіряна сумка для дров Мій Камін" loading="lazy" decoding="async" id="m3poster">'+
+     '<img src="'+POSTER+'" alt="Шкіряна сумка для дров Мій Камін" '+(wantAnchor?'':'loading="lazy" ')+'decoding="async" id="m3poster">'+
      '<span class="m3tag">3D</span>'+
      '<span class="m3hint off" id="m3hint"></span>'+
      '<div class="m3ctl"><button type="button" data-z="-1" aria-label="Віддалити">−</button><button type="button" data-z="1" aria-label="Наблизити">+</button>'+
@@ -63,11 +67,34 @@
     if(document.getElementById('view3d')) return;
     sizes.insertAdjacentHTML('beforebegin',HTML);
     init();
+    if(wantAnchor) jump();
+  }
+
+  /* Перехід за посиланням з #view3d: блок з'являється скриптом, тому прокручуємо самі
+     і кілька разів поправляємо позицію, поки догружаються фото вище. Зупиняємось, якщо людина гортає сама. */
+  function jump(){
+    var stop=false, t0=Date.now();
+    function off(){ stop=true; }
+    ['touchstart','wheel','keydown'].forEach(function(e){ addEventListener(e,off,{once:true,passive:true}); });
+    if('scrollRestoration' in history) history.scrollRestoration='manual';
+    function go(){
+      if(stop) return;
+      var el=document.getElementById('view3d'); if(!el) return;
+      var y=el.getBoundingClientRect().top+pageYOffset-(innerWidth<=900?64:16);
+      if(Math.abs(pageYOffset-y)>4) scrollTo(0,y);
+      if(Date.now()-t0<4000) setTimeout(go,250);
+    }
+    go(); addEventListener('load',function(){ setTimeout(go,50); });
   }
 
   function init(){
     var stage=document.getElementById('m3stage'), hint=document.getElementById('m3hint'),
         btn=document.getElementById('m3ar'), panel=document.getElementById('m3panel'), mv=null, hintT;
+
+    /* iPhone: заздалегідь підтягуємо файл примірки, коли людина вже крутить сумку або прийшла за посиланням на блок */
+    var warmed=false;
+    function warm(){ if(warmed||!isIOS||inApp) return; warmed=true; try{ fetch(USDZ,{mode:'no-cors',cache:'force-cache'}).catch(function(){}); }catch(e){} }
+    if(wantAnchor) setTimeout(warm,1500);
 
     function say(t,ms){ hint.textContent=t; hint.classList.remove('off'); clearTimeout(hintT); hintT=setTimeout(function(){hint.classList.add('off')},ms||2500); }
 
@@ -85,7 +112,7 @@
       var none=document.createElement('span'); none.slot='ar-button'; none.style.display='none'; mv.appendChild(none);
       stage.insertBefore(mv,stage.firstChild);
       mv.addEventListener('load',function(){ var p=document.getElementById('m3poster'); if(p) p.style.display='none'; });
-      mv.addEventListener('camera-change',function(e){ if(e.detail&&e.detail.source==='user') hint.classList.add('off'); });
+      mv.addEventListener('camera-change',function(e){ if(e.detail&&e.detail.source==='user'){ hint.classList.add('off'); warm(); } });
       /* Колесо миші: прокручує сторінку; наближає тільки з Ctrl, як у Google Maps */
       stage.addEventListener('wheel',function(e){
         if(e.ctrlKey||e.metaKey) return;
@@ -119,20 +146,35 @@
       }
       /* Instagram і Facebook не запускають камеру з примірки */
       if(inApp){
-        var ext=isIOS? url.replace(/^https:/,'googlechromes:') : 'intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
-        show('<p>Усередині '+inApp+' примірка не запускається. Відкрийте цю сторінку в браузері, і кнопка спрацює.</p>'+
-          '<a class="avbtn" href="'+ext+'">Відкрити в Chrome</a>'+
-          '<p class="muted">'+(isIOS?'Немає Chrome? Натисніть ··· вгорі праворуч і виберіть «Відкрити в зовнішньому браузері».':'Телефон може запитати дозвіл, натисніть «Продовжити».')+'</p>'+
-          '<button type="button" class="m3copy" id="m3copy">Скопіювати посилання</button>');
-        document.getElementById('m3copy').onclick=function(){ var b=this; (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){b.textContent='Скопійовано'},function(){prompt('Скопіюйте посилання:',url)}); };
+        var back=url+'#view3d';
+        if(isIOS){
+          show('<p><b>Усередині '+inApp+' примірка не працює.</b> Відкрийте сторінку в браузері, вона відкриється одразу на цьому місці.</p>'+
+            '<a class="avbtn" href="'+back.replace(/^https:/,'googlechromes:')+'">Відкрити в Chrome</a>'+
+            '<p><b>Якщо у вас тільки Safari:</b></p>'+
+            '<ol class="m3steps"><li>Натисніть кнопку нижче, посилання скопіюється.</li><li>Відкрийте Safari.</li><li>Торкніться рядка адреси вгорі або внизу і виберіть «Вставити й перейти».</li></ol>'+
+            '<button type="button" class="avbtn sec2" id="m3copy">Скопіювати посилання для Safari</button>');
+        } else {
+          show('<p><b>Усередині '+inApp+' примірка не працює.</b> Відкрийте сторінку в Chrome, вона відкриється одразу на цьому місці.</p>'+
+            '<a class="avbtn" href="intent://'+back.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end">Відкрити в Chrome</a>'+
+            '<p class="muted">Телефон може запитати дозвіл, натисніть «Продовжити».</p>'+
+            '<button type="button" class="avbtn sec2" id="m3copy">Скопіювати посилання</button>');
+        }
+        document.getElementById('m3copy').onclick=function(){ var b=this;
+          function done(){ b.textContent='Скопійовано. Тепер відкрийте '+(isIOS?'Safari':'браузер')+' і вставте'; }
+          if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(back).then(done,function(){ fallback(); }); } else fallback();
+          function fallback(){ var t=document.createElement('textarea'); t.value=back; t.setAttribute('readonly',''); t.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0,back.length); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} t.remove(); if(ok) done(); else prompt('Скопіюйте посилання:',back); }
+        };
         return;
       }
       show('');
       /* iPhone: системна примірка Apple, після закриття людина повертається сюди ж */
       if(isIOS){
         var a=document.createElement('a');
-        if(!(a.relList&&a.relList.supports&&a.relList.supports('ar'))){ show('<p>На цьому телефоні примірка недоступна. Сумку можна покрутити вище.</p>'); return; }
-        a.rel='ar'; a.href=USDZ+'#allowsContentScaling=0'; a.appendChild(document.createElement('img')); a.click(); return;
+        var ok=iosOtherBrowser||(a.relList&&a.relList.supports&&a.relList.supports('ar'));
+        if(!ok){ show('<p>На цьому телефоні примірка недоступна. Сумку можна покрутити вище.</p>'); return; }
+        a.setAttribute('rel','ar'); a.setAttribute('href',USDZ+'#allowsContentScaling=0'); a.appendChild(document.createElement('img'));
+        a.style.display='none'; document.body.appendChild(a); a.click();
+        setTimeout(function(){ a.remove(); },1000); return;
       }
       /* Android: примірка в Chrome поверх сторінки */
       load();
