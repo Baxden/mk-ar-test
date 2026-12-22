@@ -64,8 +64,8 @@
   var HTML=
    '<section class="wrap sec" id="view3d" aria-label="Сумка в 3D">'+
    '<div class="m3">'+
-    '<div class="m3h"><h2>Роздивіться її з&nbsp;усіх боків.</h2>'+
-     '<p>'+(isPhone?'Поверніть сумку пальцем. Розведіть два пальці, щоб побачити шви і заклепки зблизька.':'Поверніть сумку мишею. Кнопки + і − наближають, щоб побачити шви і заклепки.')+'</p></div>'+
+    '<div class="m3h"><h2>Приміряйте сумку до свого інтер’єру.</h2>'+
+     '<p>Обертайте 3D-модель на 360°, наближайте та оцінюйте пропорції сумки.</p></div>'+
     '<div class="m3v"><div class="m3stage" id="m3stage">'+
      '<img src="'+POSTER+'" alt="Шкіряна сумка для дров Мій Камін" '+(wantAnchor?'':'loading="lazy" ')+'decoding="async" id="m3poster">'+
      '<span class="m3tag">3D</span>'+
@@ -74,8 +74,8 @@
      '<button type="button" data-z="0" aria-label="Повернути як було"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>'+
     '</div></div>'+
     '<div class="m3a">'+
-     '<button type="button" class="avbtn sec2" id="m3ar">'+AR_ICON+'Подивитися у своєму інтер’єрі</button>'+
-     '<div class="sub">'+(isPhone?'Відкриється камера. Наведіть її на підлогу, і сумка стане поруч у справжньому розмірі.':'Працює на телефоні: сумка стане на вашу підлогу в справжньому розмірі.')+'</div>'+
+     '<button type="button" class="avbtn sec2" id="m3ar">'+AR_ICON+'Розмістити у своєму інтер’єрі (AR)</button>'+
+     '<div class="sub">Наведіть камеру телефона на підлогу біля каміна. Доповнена реальність дозволить побачити сумку у вашому домі в натуральному розмірі ще до покупки.</div>'+
      '<div class="m3pw" id="m3wrap"><div class="m3pi"><div class="m3p" id="m3panel"></div></div></div>'+
     '</div>'+
    '</div></section>';
