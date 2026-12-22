@@ -10,7 +10,9 @@
 #mk-av .m3stage{position:relative;width:100%;aspect-ratio:4/3;background:var(--paper);border-radius:var(--r-img);overflow:hidden;touch-action:pan-y}
 @media(max-width:700px){#mk-av .m3stage{aspect-ratio:1}}
 #mk-av .m3stage>img,#mk-av .m3stage>model-viewer{position:absolute;inset:0;width:100%;height:100%}
-#mk-av .m3stage>img{object-fit:contain;z-index:auto!important}
+#mk-av .m3stage>img{object-fit:cover;object-position:50% 50%;z-index:1!important;pointer-events:none;transition:opacity .45s ease}
+#mk-av .m3stage>img.gone{opacity:0}
+@media(prefers-reduced-motion:reduce){#mk-av .m3stage>img{transition:none}}
 #mk-av .m3stage>model-viewer{--poster-color:transparent;--progress-bar-color:var(--ink);--progress-bar-height:3px;background:transparent;outline:none}
 #mk-av .m3tag{position:absolute;left:12px;top:12px;z-index:3;background:#fff;font-family:var(--f-text);font-size:14px;line-height:20px;font-weight:600;padding:4px 10px;border-radius:4px;pointer-events:none}
 #mk-av .m3hint{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:3;background:rgba(15,15,16,.82);color:#fff;font-family:var(--f-text);font-size:15px;line-height:21px;font-weight:500;padding:8px 14px;border-radius:4px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
@@ -128,7 +130,8 @@
       for(var k in A) mv.setAttribute(k,A[k]);
       var none=document.createElement('span'); none.slot='ar-button'; none.style.display='none'; mv.appendChild(none);
       stage.insertBefore(mv,stage.firstChild);
-      mv.addEventListener('load',function(){ var p=document.getElementById('m3poster'); if(p) p.style.display='none'; });
+      /* Постер знято з першого кадру 3D у тому ж ракурсі й масштабі; після завантаження він м'яко зникає */
+      mv.addEventListener('load',function(){ var p=document.getElementById('m3poster'); if(!p) return; requestAnimationFrame(function(){ requestAnimationFrame(function(){ p.classList.add('gone'); setTimeout(function(){ p.style.display='none'; },500); }); }); });
       mv.addEventListener('camera-change',function(e){ if(e.detail&&e.detail.source==='user'){ hint.classList.add('off'); warm(); } });
       /* Колесо миші: прокручує сторінку; наближає тільки з Ctrl, як у Google Maps */
       stage.addEventListener('wheel',function(e){
@@ -155,10 +158,10 @@
     /* Своя плавна прокрутка: удвічі повільніша за вбудовану, зупиняється, щойно людина торкнулась екрана */
     function glide(dy){
       if(reduce){ scrollBy(0,dy); return; }
-      var y0=pageYOffset, t0=null, D=900, stop=false;
+      var y0=pageYOffset, t0=null, D=1200, stop=false;
       function halt(){ stop=true; }
       ['touchstart','wheel','keydown','mousedown'].forEach(function(e){ addEventListener(e,halt,{once:true,passive:true}); });
-      function ease(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+      function ease(t){ return Math.min(1,1.001-Math.pow(2,-10*t)); } /* крива Lenis за замовчуванням */
       function step(ts){
         if(stop) return; if(t0===null) t0=ts;
         var k=Math.min(1,(ts-t0)/D); scrollTo(0,y0+dy*ease(k));
