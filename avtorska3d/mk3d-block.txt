@@ -1,0 +1,152 @@
+
+<!-- ===== 3D і примірка в інтер'єрі (тестова копія) ===== -->
+<style>
+#mk-av .m3{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:48px;row-gap:20px;align-items:center}
+#mk-av .m3>.m3v{grid-column:span 7;grid-row:1/span 2}
+#mk-av .m3>.m3h,#mk-av .m3>.m3a{grid-column:8/-1}
+#mk-av .m3>.m3h{align-self:end;display:grid;gap:var(--sp-1,12px)}
+#mk-av .m3>.m3a{align-self:start;display:grid;gap:12px}
+@media(max-width:900px){#mk-av .m3{grid-template-columns:minmax(0,1fr);column-gap:0}#mk-av .m3>.m3v,#mk-av .m3>.m3h,#mk-av .m3>.m3a{grid-column:1;grid-row:auto}}
+#mk-av .m3stage{position:relative;width:100%;aspect-ratio:4/3;background:var(--paper);border-radius:var(--r-img);overflow:hidden;touch-action:pan-y}
+@media(max-width:700px){#mk-av .m3stage{aspect-ratio:1}}
+#mk-av .m3stage>img,#mk-av .m3stage>model-viewer{position:absolute;inset:0;width:100%;height:100%}
+#mk-av .m3stage>img{object-fit:contain;z-index:auto!important}
+#mk-av .m3stage>model-viewer{--poster-color:transparent;--progress-bar-color:var(--ink);--progress-bar-height:3px;background:transparent;outline:none}
+#mk-av .m3tag{position:absolute;left:12px;top:12px;z-index:3;background:#fff;font-family:var(--f-text);font-size:14px;line-height:20px;font-weight:600;padding:4px 10px;border-radius:4px;pointer-events:none}
+#mk-av .m3hint{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:3;background:rgba(15,15,16,.82);color:#fff;font-family:var(--f-text);font-size:15px;line-height:21px;font-weight:500;padding:8px 14px;border-radius:4px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+#mk-av .m3hint.off{opacity:0}
+#mk-av .m3ctl{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:8px}
+#mk-av .m3ctl button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:var(--f-text);font-size:24px;line-height:1;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#mk-av .m3ctl button:hover{background:var(--paper)}
+#mk-av .m3ctl button svg{width:22px;height:22px}
+#mk-av .m3a .avbtn svg{width:24px;height:24px;margin-right:10px;flex:none}
+#mk-av .m3a .sub{text-align:left;margin-top:0}
+#mk-av .m3p{border:1px solid var(--line);border-radius:var(--r-img);padding:16px;display:grid;gap:12px;font-family:var(--f-text);font-size:var(--fs-cap);line-height:var(--lh-cap)}
+#mk-av .m3p p{margin:0}
+#mk-av .m3p .avbtn{height:52px}
+#mk-av .m3qr svg{width:168px;height:168px;display:block}
+#mk-av .m3p .m3copy{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-align:left;cursor:pointer}
+</style>
+<script>
+(function(){
+  var GLB='https://baxden.github.io/mk-ar-test/v3/bag-v3.glb',
+      USDZ='https://baxden.github.io/mk-ar-test/v3/bag-v3.usdz',
+      POSTER='https://baxden.github.io/mk-ar-test/avtorska3d/poster-3d.webp',
+      MV='https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js';
+  var ua=navigator.userAgent,
+      isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+      isAndroid=/Android/i.test(ua), isPhone=isIOS||isAndroid,
+      inApp=/Instagram/i.test(ua)?'Instagram':/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'Facebook':'';
+  var AR_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M12 6.5l5 2.8v5.4l-5 2.8-5-2.8V9.3z"/><path d="M7 9.3l5 2.8 5-2.8M12 12.1v5.4"/></svg>';
+  var HTML=
+   '<section class="wrap sec" id="view3d" aria-label="Сумка в 3D">'+
+   '<div class="m3">'+
+    '<div class="m3h"><div class="kicker">3D</div><h2>Роздивіться її з&nbsp;усіх боків.</h2>'+
+     '<p>'+(isPhone?'Поверніть сумку пальцем. Розведіть два пальці, щоб побачити шви і заклепки зблизька.':'Поверніть сумку мишею. Кнопки + і − наближають, щоб побачити шви і заклепки.')+'</p></div>'+
+    '<div class="m3v"><div class="m3stage" id="m3stage">'+
+     '<img src="'+POSTER+'" alt="Шкіряна сумка для дров Мій Камін" loading="lazy" decoding="async" id="m3poster">'+
+     '<span class="m3tag">3D</span>'+
+     '<span class="m3hint off" id="m3hint"></span>'+
+     '<div class="m3ctl"><button type="button" data-z="-1" aria-label="Віддалити">−</button><button type="button" data-z="1" aria-label="Наблизити">+</button>'+
+     '<button type="button" data-z="0" aria-label="Повернути як було"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>'+
+    '</div></div>'+
+    '<div class="m3a">'+
+     '<button type="button" class="avbtn sec2" id="m3ar">'+AR_ICON+'Подивитися у своєму інтер’єрі</button>'+
+     '<div class="sub">'+(isPhone?'Відкриється камера. Наведіть її на підлогу, і сумка стане поруч у справжньому розмірі.':'Працює на телефоні: сумка стане на вашу підлогу в справжньому розмірі.')+'</div>'+
+     '<div class="m3p" id="m3panel" hidden></div>'+
+    '</div>'+
+   '</div></section>';
+
+  function mount(){
+    var root=document.getElementById('mk-av'), sizes=root&&root.querySelector('#sizes');
+    if(!sizes){ return setTimeout(mount,150); }
+    if(document.getElementById('view3d')) return;
+    sizes.insertAdjacentHTML('beforebegin',HTML);
+    init();
+  }
+
+  function init(){
+    var stage=document.getElementById('m3stage'), hint=document.getElementById('m3hint'),
+        btn=document.getElementById('m3ar'), panel=document.getElementById('m3panel'), mv=null, hintT;
+
+    function say(t,ms){ hint.textContent=t; hint.classList.remove('off'); clearTimeout(hintT); hintT=setTimeout(function(){hint.classList.add('off')},ms||2500); }
+
+    /* Модель вантажиться лише коли блок підходить до екрана */
+    function load(){
+      if(mv) return;
+      var s=document.createElement('script'); s.type='module'; s.src=MV; document.head.appendChild(s);
+      mv=document.createElement('model-viewer');
+      var A={src:GLB,'ios-src':USDZ,alt:'Шкіряна сумка для дров, 3D',loading:'eager',
+        'camera-controls':'','touch-action':'pan-y','interaction-prompt':'auto','interaction-prompt-threshold':'1500',
+        'camera-orbit':'30deg 72deg auto','min-camera-orbit':'auto 0deg 0.35m','max-camera-orbit':'auto 100deg 2.2m',
+        'shadow-intensity':'1','shadow-softness':'0.8','tone-mapping':'neutral',
+        ar:'','ar-modes':'webxr scene-viewer quick-look','ar-scale':'fixed','ar-placement':'floor'};
+      for(var k in A) mv.setAttribute(k,A[k]);
+      var none=document.createElement('span'); none.slot='ar-button'; none.style.display='none'; mv.appendChild(none);
+      stage.insertBefore(mv,stage.firstChild);
+      mv.addEventListener('load',function(){ var p=document.getElementById('m3poster'); if(p) p.style.display='none'; });
+      mv.addEventListener('camera-change',function(e){ if(e.detail&&e.detail.source==='user') hint.classList.add('off'); });
+      /* Колесо миші: прокручує сторінку; наближає тільки з Ctrl, як у Google Maps */
+      stage.addEventListener('wheel',function(e){
+        if(e.ctrlKey||e.metaKey) return;
+        e.stopPropagation(); say('Щоб наблизити, натисніть + або тримайте Ctrl і крутіть коліщатко',2200);
+      },true);
+    }
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(en){ if(en.some(function(x){return x.isIntersecting})){ io.disconnect(); load(); } },{rootMargin:'400px 0px'});
+      io.observe(stage);
+    } else load();
+
+    /* Кнопки + − і «як було» */
+    stage.querySelector('.m3ctl').addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b||!mv||!mv.getCameraOrbit) return;
+      var z=+b.getAttribute('data-z'), o=mv.getCameraOrbit();
+      if(z===0){ mv.cameraOrbit='30deg 72deg auto'; mv.fieldOfView='auto'; return; }
+      var r=Math.min(2.2,Math.max(0.35,o.radius*(z>0?0.7:1.4)));
+      mv.cameraOrbit=o.theta+'rad '+o.phi+'rad '+r+'m';
+    });
+
+    function show(html){ panel.innerHTML=html; panel.hidden=!html; if(html) panel.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    var url=location.href.split('#')[0];
+
+    btn.addEventListener('click',function(){
+      /* Комп'ютер: код для телефона */
+      if(!isPhone){
+        show('<p>Наведіть камеру телефона на код. Сторінка відкриється на телефоні, там натисніть цю кнопку ще раз.</p><div class="m3qr" id="m3qr"></div>');
+        var q=document.createElement('script'); q.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+        q.onload=function(){ var c=qrcode(0,'M'); c.addData(url); c.make(); document.getElementById('m3qr').innerHTML=c.createSvgTag({cellSize:4,margin:2,scalable:true}); };
+        document.head.appendChild(q); return;
+      }
+      /* Instagram і Facebook не запускають камеру з примірки */
+      if(inApp){
+        var ext=isIOS? url.replace(/^https:/,'googlechromes:') : 'intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
+        show('<p>Усередині '+inApp+' примірка не запускається. Відкрийте цю сторінку в браузері, і кнопка спрацює.</p>'+
+          '<a class="avbtn" href="'+ext+'">Відкрити в Chrome</a>'+
+          '<p class="muted">'+(isIOS?'Немає Chrome? Натисніть ··· вгорі праворуч і виберіть «Відкрити в зовнішньому браузері».':'Телефон може запитати дозвіл, натисніть «Продовжити».')+'</p>'+
+          '<button type="button" class="m3copy" id="m3copy">Скопіювати посилання</button>');
+        document.getElementById('m3copy').onclick=function(){ var b=this; (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){b.textContent='Скопійовано'},function(){prompt('Скопіюйте посилання:',url)}); };
+        return;
+      }
+      show('');
+      /* iPhone: системна примірка Apple, після закриття людина повертається сюди ж */
+      if(isIOS){
+        var a=document.createElement('a');
+        if(!(a.relList&&a.relList.supports&&a.relList.supports('ar'))){ show('<p>На цьому телефоні примірка недоступна. Сумку можна покрутити вище.</p>'); return; }
+        a.rel='ar'; a.href=USDZ+'#allowsContentScaling=0'; a.appendChild(document.createElement('img')); a.click(); return;
+      }
+      /* Android: примірка в Chrome поверх сторінки */
+      load();
+      var label=btn.innerHTML;
+      function go(){ btn.innerHTML=label; if(mv.canActivateAR) mv.activateAR(); else show('<p>На цьому телефоні примірка недоступна. Сумку можна покрутити вище.</p>'); }
+      if(mv.loaded) go(); else { btn.textContent='Завантажую сумку…'; mv.addEventListener('load',function f(){ mv.removeEventListener('load',f); go(); }); }
+    });
+
+    /* Підказка, коли блок уперше на екрані */
+    if('IntersectionObserver' in window){
+      var io2=new IntersectionObserver(function(en){ if(en.some(function(x){return x.intersectionRatio>0.6})){ io2.disconnect(); setTimeout(function(){ say(isPhone?'Поверніть пальцем':'Поверніть мишею',3000); },900); } },{threshold:[0.6]});
+      io2.observe(stage);
+    }
+  }
+  mount();
+})();
+</script>
