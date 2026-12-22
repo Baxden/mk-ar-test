@@ -20,6 +20,7 @@
 #lvsw span{color:#97979B;padding:0 4px}
 #lvsw button{border:1px solid #0F0F10;background:#fff;border-radius:6px;padding:8px 10px;font:inherit;cursor:pointer}
 #lvsw button.on{background:#0F0F10;color:#fff}
+@media(max-width:900px){#lvsw{top:60px;bottom:auto;left:8px;right:8px;justify-content:center}#lvsw span{display:none}#lvsw button{flex:1}}
 </style>
 <script>
 (function(){
