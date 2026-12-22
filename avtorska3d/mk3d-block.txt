@@ -26,6 +26,15 @@
 #mk-av .m3pw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.32,.72,0,1)}
 #mk-av .m3pw.open{grid-template-rows:1fr}
 #mk-av .m3a>.m3pw{margin-top:-12px}
+/* Варіанти кольору кнопки примірки для перевірки: ?m3btn=a|b|c */
+#mk-av #m3ar.va{background:#E9E9E6;border-color:#E9E9E6;color:var(--ink)}
+#mk-av #m3ar.va:hover{background:#E1E1DD;border-color:#E1E1DD}
+#mk-av #m3ar.vb{background:#fff;border:1px solid #C9C9CD;color:var(--ink)}
+#mk-av #m3ar.vb svg{color:#8C6A35}
+#mk-av #m3ar.vb:hover{border-color:var(--ink)}
+#mk-av #m3ar.vc{background:#EFE7D8;border-color:#EFE7D8;color:var(--ink)}
+#mk-av #m3ar.vc svg{color:#8C6A35}
+#mk-av #m3ar.vc:hover{background:#E8DDC9;border-color:#E8DDC9}
 #mk-av .m3pi{overflow:hidden;min-height:0}
 #mk-av .m3pi>.m3p{margin-top:12px}
 #mk-av .m3pw .m3p{opacity:0;transform:translateY(-10px) scale(.98);transform-origin:top center;transition:opacity .25s ease,transform .55s cubic-bezier(.32,.72,0,1)}
@@ -74,7 +83,7 @@
      '<button type="button" data-z="0" aria-label="Повернути як було"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>'+
     '</div></div>'+
     '<div class="m3a">'+
-     '<button type="button" class="avbtn sec2" id="m3ar">'+AR_ICON+'Розмістити у своєму інтер’єрі (AR)</button>'+
+     '<button type="button" class="avbtn sec2'+((location.search.match(/[?&]m3btn=([abc])/)||[])[1]?' v'+location.search.match(/[?&]m3btn=([abc])/)[1]:'')+'" id="m3ar">'+AR_ICON+'Розмістити у своєму інтер’єрі (AR)</button>'+
      '<div class="sub">Наведіть камеру телефона на підлогу біля каміна. Доповнена реальність дозволить побачити сумку у вашому домі в натуральному розмірі ще до покупки.</div>'+
      '<div class="m3pw" id="m3wrap"><div class="m3pi"><div class="m3p" id="m3panel"></div></div></div>'+
     '</div>'+
