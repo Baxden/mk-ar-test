@@ -48,7 +48,10 @@
       isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
       isAndroid=/Android/i.test(ua), isPhone=isIOS||isAndroid,
       inApp=/Instagram/i.test(ua)?'Instagram':/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'Facebook':'',
-      iosOtherBrowser=/CriOS\/|EdgiOS\/|FxiOS\/|GSA\/|DuckDuckGo\//.test(ua),
+      _t=(location.search.match(/[?&]m3test=(ios|android)/)||[])[1];
+  /* тільки для перевірки на копії: ?m3test=ios або android показує екран Instagram */
+  if(_t){ inApp='Instagram'; isIOS=_t==='ios'; isAndroid=!isIOS; isPhone=true; }
+  var iosOtherBrowser=/CriOS\/|EdgiOS\/|FxiOS\/|GSA\/|DuckDuckGo\//.test(ua),
       wantAnchor=location.hash==='#view3d';
   var AR_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M12 6.5l5 2.8v5.4l-5 2.8-5-2.8V9.3z"/><path d="M7 9.3l5 2.8 5-2.8M12 12.1v5.4"/></svg>';
   var HTML=
