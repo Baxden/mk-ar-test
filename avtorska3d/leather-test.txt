@@ -1,0 +1,46 @@
+<style>/* тестова копія: варіанти блоку «Full Grain» плашками */
+#leather .lv-card{background:#F1F1EF;border-radius:12px;padding:24px 28px}
+#leather .lv-card>p{margin:0}
+#leather .lv-card>p+p{margin-top:12px}
+#leather .lv-card .fgacc{margin:0 0 12px}
+#leather.lv1 .tx{display:flex;flex-direction:column;gap:16px}
+#leather.lv1 .tx>h2{margin-bottom:8px}
+#leather.lv1 .lv-pat{background:#EFE7D8;border-radius:12px;padding:24px 28px;margin:0;font-size:24px;line-height:32px}
+#leather.lv2 .tx{display:flex;flex-direction:column;gap:20px}
+#leather .lv-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#leather .lv-grid .lv-card{padding:22px 24px}
+#leather .lv-lbl{font-size:15px;line-height:20px;color:var(--muted);font-weight:500}
+#leather .lv-big{font-size:40px;line-height:48px;font-weight:700;margin:4px 0 10px}
+#leather.lv2 .lv-pat{margin:0;padding:2px 0 2px 20px;border-left:3px solid #B8955A;font-size:24px;line-height:32px}
+@media(max-width:900px){#leather .lv-grid{grid-template-columns:1fr}#leather .lv-card,#leather.lv1 .lv-pat{padding:20px}#leather.lv1 .lv-pat,#leather.lv2 .lv-pat{font-size:21px;line-height:29px}}
+#lvsw{position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;border:1px solid #E4E4E1;border-radius:10px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);font:600 13px/1 Inter,sans-serif;display:flex;gap:6px;align-items:center}
+#lvsw span{color:#97979B;padding:0 4px}
+#lvsw button{border:1px solid #0F0F10;background:#fff;border-radius:6px;padding:8px 10px;font:inherit;cursor:pointer}
+#lvsw button.on{background:#0F0F10;color:#fff}
+</style>
+<script>
+(function(){
+  function go(){
+    var s=document.getElementById('leather'); if(!s) return setTimeout(go,150);
+    var tx=s.querySelector('.tx'); if(!tx||document.getElementById('lvsw')) return;
+    var k=[].slice.call(tx.children), h2=k[0], p0=k[1], acc=k[2], p1=k[3], p2=k[4], pat=k[5];
+    function el(t,c,kids){var e=document.createElement(t); if(c) e.className=c; (kids||[]).forEach(function(x){e.appendChild(typeof x==='string'?document.createTextNode(x):x)}); return e;}
+    function set(v){
+      s.classList.remove('lv1','lv2'); pat.classList.remove('lv-pat');
+      tx.innerHTML='';
+      if(v===0){ k.forEach(function(x){tx.appendChild(x)}); }
+      if(v===1){ s.classList.add('lv1'); pat.classList.add('lv-pat');
+        tx.appendChild(h2); tx.appendChild(el('div','lv-card',[p0])); tx.appendChild(el('div','lv-card',[acc,p1,p2])); tx.appendChild(pat); }
+      if(v===2){ s.classList.add('lv2'); pat.classList.add('lv-pat');
+        tx.appendChild(h2); tx.appendChild(p0);
+        tx.appendChild(el('div','lv-grid',[ el('div','lv-card',[acc,p1]), el('div','lv-card',[el('div','lv-lbl',['Свідомий вибір']), el('div','lv-big',['1 замість 3']), p2]) ]));
+        tx.appendChild(pat); }
+      [].forEach.call(sw.querySelectorAll('button'),function(b,i){b.classList.toggle('on',i===v)});
+    }
+    var sw=el('div','',[el('span','',['Блок «Full Grain»:']),el('button','',['Як зараз']),el('button','',['Плашки']),el('button','',['Плашки + факти'])]); sw.id='lvsw';
+    [].forEach.call(sw.querySelectorAll('button'),function(b,i){b.onclick=function(){set(i)}});
+    document.body.appendChild(sw); set(1);
+  }
+  go();
+})();
+</script>
