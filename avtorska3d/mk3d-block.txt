@@ -64,7 +64,7 @@
   var HTML=
    '<section class="wrap sec" id="view3d" aria-label="Сумка в 3D">'+
    '<div class="m3">'+
-    '<div class="m3h"><div class="kicker">3D</div><h2>Роздивіться її з&nbsp;усіх боків.</h2>'+
+    '<div class="m3h"><h2>Роздивіться її з&nbsp;усіх боків.</h2>'+
      '<p>'+(isPhone?'Поверніть сумку пальцем. Розведіть два пальці, щоб побачити шви і заклепки зблизька.':'Поверніть сумку мишею. Кнопки + і − наближають, щоб побачити шви і заклепки.')+'</p></div>'+
     '<div class="m3v"><div class="m3stage" id="m3stage">'+
      '<img src="'+POSTER+'" alt="Шкіряна сумка для дров Мій Камін" '+(wantAnchor?'':'loading="lazy" ')+'decoding="async" id="m3poster">'+
