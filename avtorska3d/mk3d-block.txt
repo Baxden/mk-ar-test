@@ -34,6 +34,11 @@
 #mk-av .m3p .avbtn{height:52px}
 #mk-av .m3qr svg{width:168px;height:168px;display:block}
 #mk-av .m3a .avbtn,#mk-av .m3p .avbtn{white-space:normal;height:auto;min-height:56px;padding:10px 14px;line-height:1.25;text-align:center}
+#mk-av #m3copy{transition:background-color .4s ease,border-color .4s ease}
+#mk-av #m3copy.done{background:var(--paper);border-color:var(--muted)}
+#mk-av #m3copy .m3lbl{display:inline-block;transition:opacity .2s ease,transform .45s cubic-bezier(.32,.72,0,1)}
+#mk-av #m3copy .m3lbl.out{opacity:0;transform:translateY(6px)}
+@media(prefers-reduced-motion:reduce){#mk-av #m3copy,#mk-av #m3copy .m3lbl{transition:none}}
 #mk-av .m3steps{margin:0;padding-left:22px;display:grid;gap:6px}
 #mk-av .m3steps li{padding-left:2px}
 #mk-av .m3p .m3copy{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-align:left;cursor:pointer}
@@ -147,6 +152,20 @@
 
     /* Панель під кнопкою плавно розкривається на місці і так само згортається повторним натисканням */
     var wrap=document.getElementById('m3wrap'), kind='', reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* Своя плавна прокрутка: удвічі повільніша за вбудовану, зупиняється, щойно людина торкнулась екрана */
+    function glide(dy){
+      if(reduce){ scrollBy(0,dy); return; }
+      var y0=pageYOffset, t0=null, D=900, stop=false;
+      function halt(){ stop=true; }
+      ['touchstart','wheel','keydown','mousedown'].forEach(function(e){ addEventListener(e,halt,{once:true,passive:true}); });
+      function ease(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+      function step(ts){
+        if(stop) return; if(t0===null) t0=ts;
+        var k=Math.min(1,(ts-t0)/D); scrollTo(0,y0+dy*ease(k));
+        if(k<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
     function close(){ wrap.classList.remove('open'); kind=''; }
     function show(html,k){
       if(!html){ close(); return; }
@@ -154,7 +173,7 @@
       panel.innerHTML=html; kind=k||'msg'; void wrap.offsetHeight; wrap.classList.add('open');
       setTimeout(function(){
         var r=wrap.getBoundingClientRect(), gap=r.bottom-(innerHeight-90);
-        if(gap>0) scrollBy({top:Math.min(gap,r.top-80),behavior:reduce?'auto':'smooth'});
+        if(gap>0) glide(Math.min(gap,r.top-80));
       },reduce?0:420);
     }
     var url=location.href.split('#')[0];
@@ -177,15 +196,21 @@
             '<a class="avbtn" href="'+back.replace(/^https:/,'googlechromes:')+'">Відкрити в Chrome</a>'+
             '<p><b>Якщо у вас тільки Safari:</b></p>'+
             '<ol class="m3steps"><li>Натисніть кнопку нижче, посилання скопіюється.</li><li>Відкрийте Safari.</li><li>Торкніться рядка адреси вгорі або внизу і виберіть «Вставити й перейти».</li></ol>'+
-            '<button type="button" class="avbtn sec2" id="m3copy">Скопіювати посилання для Safari</button>','inapp');
+            '<button type="button" class="avbtn sec2" id="m3copy"><span class="m3lbl">Скопіювати посилання для Safari</span></button>','inapp');
         } else {
           show('<p><b>Усередині '+inApp+' примірка не працює.</b> Відкрийте сторінку в Chrome, вона відкриється одразу на цьому місці.</p>'+
             '<a class="avbtn" href="intent://'+back.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end">Відкрити в Chrome</a>'+
             '<p class="muted">Телефон може запитати дозвіл, натисніть «Продовжити».</p>'+
-            '<button type="button" class="avbtn sec2" id="m3copy">Скопіювати посилання</button>','inapp');
+            '<button type="button" class="avbtn sec2" id="m3copy"><span class="m3lbl">Скопіювати посилання</span></button>','inapp');
         }
         document.getElementById('m3copy').onclick=function(){ var b=this;
-          function done(){ b.textContent='Посилання скопійовано'; }
+          function done(){
+            if(b.classList.contains('done')) return;
+            var l=b.querySelector('.m3lbl'); b.style.height=b.offsetHeight+'px';
+            if(reduce){ l.textContent='Посилання скопійовано'; b.classList.add('done'); return; }
+            l.classList.add('out');
+            setTimeout(function(){ l.textContent='Посилання скопійовано'; b.classList.add('done'); l.classList.remove('out'); },200);
+          }
           if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(back).then(done,function(){ fallback(); }); } else fallback();
           function fallback(){ var t=document.createElement('textarea'); t.value=back; t.setAttribute('readonly',''); t.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0,back.length); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} t.remove(); if(ok) done(); else prompt('Скопіюйте посилання:',back); }
         };
