@@ -26,16 +26,7 @@
 #mk-av .m3pw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.32,.72,0,1)}
 #mk-av .m3pw.open{grid-template-rows:1fr}
 #mk-av .m3a>.m3pw{margin-top:-12px}
-/* Варіанти кольору кнопки примірки для перевірки: ?m3btn=a|b|c */
-#mk-av .m3sw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border:1px dashed #C9C9CD;border-radius:6px;font-family:var(--f-text);font-size:14px;line-height:18px;color:var(--muted)}
-#mk-av .m3sw span{width:100%}
-#mk-av .m3sw button{font:inherit;color:var(--ink);background:#fff;border:1px solid #C9C9CD;border-radius:999px;padding:6px 12px;cursor:pointer}
-#mk-av .m3sw button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-#mk-av #m3ar.va{background:#E9E9E6;border-color:#E9E9E6;color:var(--ink)}
-#mk-av #m3ar.va:hover{background:#E1E1DD;border-color:#E1E1DD}
-#mk-av #m3ar.vb{background:#fff;border:1px solid #C9C9CD;color:var(--ink)}
-#mk-av #m3ar.vb svg{color:#8C6A35}
-#mk-av #m3ar.vb:hover{border-color:var(--ink)}
+/* Кнопка примірки: світла латунна заливка, як фурнітура сумки */
 #mk-av #m3ar.vc{background:#EFE7D8;border-color:#EFE7D8;color:var(--ink)}
 #mk-av #m3ar.vc svg{color:#8C6A35}
 #mk-av #m3ar.vc:hover{background:#E8DDC9;border-color:#E8DDC9}
@@ -87,7 +78,7 @@
      '<button type="button" data-z="0" aria-label="Повернути як було"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>'+
     '</div></div>'+
     '<div class="m3a">'+
-     '<button type="button" class="avbtn sec2'+((location.search.match(/[?&]m3btn=([abc])/)||[])[1]?' v'+location.search.match(/[?&]m3btn=([abc])/)[1]:'')+'" id="m3ar">'+AR_ICON+'Розмістити у своєму інтер’єрі (AR)</button>'+
+     '<button type="button" class="avbtn sec2 vc" id="m3ar">'+AR_ICON+'Розмістити у своєму інтер’єрі (AR)</button>'+
      '<div class="sub">Наведіть камеру телефона на підлогу біля каміна. Доповнена реальність дозволить побачити сумку у вашому домі в натуральному розмірі ще до покупки.</div>'+
      '<div class="m3pw" id="m3wrap"><div class="m3pi"><div class="m3p" id="m3panel"></div></div></div>'+
     '</div>'+
@@ -122,15 +113,6 @@
   function init(){
     var stage=document.getElementById('m3stage'), hint=document.getElementById('m3hint'),
         btn=document.getElementById('m3ar'), panel=document.getElementById('m3panel'), mv=null, hintT;
-    /* ТІЛЬКИ ДЛЯ ТЕСТОВОЇ КОПІЇ: перемикач кольору кнопки. На живу сторінку не переносити. */
-    (function(){
-      var V=[['','Зараз'],['va','Сірий'],['vb','Білий з латунню'],['vc','Латунний']], cur=(btn.className.match(/\bv[abc]\b/)||[''])[0];
-      var bar=document.createElement('div'); bar.className='m3sw'; bar.innerHTML='<span>Колір кнопки (тест):</span>';
-      V.forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.textContent=v[1]; if(v[0]===cur) b.className='on';
-        b.onclick=function(){ btn.classList.remove('va','vb','vc'); if(v[0]) btn.classList.add(v[0]); [].forEach.call(bar.querySelectorAll('button'),function(x){x.className=''}); b.className='on'; };
-        bar.appendChild(b); });
-      btn.parentNode.insertBefore(bar,btn);
-    })();
 
     /* iPhone: заздалегідь підтягуємо файл примірки, коли людина вже крутить сумку або прийшла за посиланням на блок */
     var warmed=false;
