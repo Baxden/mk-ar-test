@@ -3,6 +3,9 @@
 #leather .lv-card>p{margin:0}
 #leather .lv-card>p+p{margin-top:12px}
 #leather .lv-card .fgacc{margin:0 0 12px}
+#leather .lv-pat{max-width:none}
+#leather .lv-grid .fgacc{margin:0}
+#leather .lv-grid .fgn{font-size:40px;line-height:48px;margin:4px 0 10px}
 #leather.lv1 .tx{display:flex;flex-direction:column;gap:16px}
 #leather.lv1 .tx>h2{margin-bottom:8px}
 #leather.lv1 .lv-pat{background:#EFE7D8;border-radius:12px;padding:24px 28px;margin:0;font-size:24px;line-height:32px}
