@@ -95,19 +95,24 @@
 
   /* Перехід за посиланням з #view3d: блок з'являється скриптом, тому прокручуємо самі
      і кілька разів поправляємо позицію, поки догружаються фото вище. Зупиняємось, якщо людина гортає сама. */
+  /* Перехід за посиланням #view3d: блоки вище мають рахуватися зі справжньою висотою (а не з запасною 900 px від content-visibility),
+     а якщо висота щось ще змінить, вирівнюємо до відмальовування кадру, тому сторінка не смикається */
   function jump(){
-    var stop=false, t0=Date.now();
-    function off(){ stop=true; }
-    ['touchstart','wheel','keydown'].forEach(function(e){ addEventListener(e,off,{once:true,passive:true}); });
+    var stop=false, t0=Date.now(), el=document.getElementById('view3d'); if(!el) return;
+    function off(){ stop=true; ro&&ro.disconnect(); }
+    ['touchstart','wheel','keydown','mousedown'].forEach(function(e){ addEventListener(e,off,{once:true,passive:true}); });
     if('scrollRestoration' in history) history.scrollRestoration='manual';
+    for(var n=el.previousElementSibling;n;n=n.previousElementSibling){ n.style.contentVisibility='visible'; }
     function go(){
       if(stop) return;
-      var el=document.getElementById('view3d'); if(!el) return;
+      if(Date.now()-t0>6000){ off(); return; }
       var y=el.getBoundingClientRect().top+pageYOffset-(innerWidth<=900?64:16);
-      if(Math.abs(pageYOffset-y)>4) scrollTo(0,y);
-      if(Date.now()-t0<4000) setTimeout(go,250);
+      if(Math.abs(pageYOffset-y)>1) scrollTo(0,y);
     }
-    go(); addEventListener('load',function(){ setTimeout(go,50); });
+    var ro=window.ResizeObserver?new ResizeObserver(go):null;
+    if(ro){ ro.observe(document.body); for(var m=el.previousElementSibling;m;m=m.previousElementSibling) ro.observe(m); }
+    go(); addEventListener('load',go);
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(go);
   }
 
   function init(){
