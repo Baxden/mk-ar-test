@@ -21,6 +21,14 @@
 #mk-av .m3ctl button svg{width:22px;height:22px}
 #mk-av .m3a .avbtn svg{width:24px;height:24px;margin-right:10px;flex:none}
 #mk-av .m3a .sub{text-align:left;margin-top:0}
+#mk-av .m3pw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.32,.72,0,1)}
+#mk-av .m3pw.open{grid-template-rows:1fr}
+#mk-av .m3a>.m3pw{margin-top:-12px}
+#mk-av .m3pi{overflow:hidden;min-height:0}
+#mk-av .m3pi>.m3p{margin-top:12px}
+#mk-av .m3pw .m3p{opacity:0;transform:translateY(-10px) scale(.98);transform-origin:top center;transition:opacity .25s ease,transform .55s cubic-bezier(.32,.72,0,1)}
+#mk-av .m3pw.open .m3p{opacity:1;transform:none;transition:opacity .35s ease .08s,transform .55s cubic-bezier(.32,.72,0,1)}
+@media(prefers-reduced-motion:reduce){#mk-av .m3pw,#mk-av .m3pw .m3p,#mk-av .m3pw.open .m3p{transition:none}}
 #mk-av .m3p{border:1px solid var(--line);border-radius:var(--r-img);padding:16px;display:grid;gap:12px;font-family:var(--f-text);font-size:var(--fs-cap);line-height:var(--lh-cap)}
 #mk-av .m3p p{margin:0}
 #mk-av .m3p .avbtn{height:52px}
@@ -58,7 +66,7 @@
     '<div class="m3a">'+
      '<button type="button" class="avbtn sec2" id="m3ar">'+AR_ICON+'Подивитися у своєму інтер’єрі</button>'+
      '<div class="sub">'+(isPhone?'Відкриється камера. Наведіть її на підлогу, і сумка стане поруч у справжньому розмірі.':'Працює на телефоні: сумка стане на вашу підлогу в справжньому розмірі.')+'</div>'+
-     '<div class="m3p" id="m3panel" hidden></div>'+
+     '<div class="m3pw" id="m3wrap"><div class="m3pi"><div class="m3p" id="m3panel"></div></div></div>'+
     '</div>'+
    '</div></section>';
 
@@ -134,31 +142,44 @@
       mv.cameraOrbit=o.theta+'rad '+o.phi+'rad '+r+'m';
     });
 
-    function show(html){ panel.innerHTML=html; panel.hidden=!html; if(html) panel.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    /* Панель під кнопкою плавно розкривається на місці і так само згортається повторним натисканням */
+    var wrap=document.getElementById('m3wrap'), kind='', reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function close(){ wrap.classList.remove('open'); kind=''; }
+    function show(html,k){
+      if(!html){ close(); return; }
+      if(k&&k===kind&&wrap.classList.contains('open')){ close(); return; }
+      panel.innerHTML=html; kind=k||'msg'; void wrap.offsetHeight; wrap.classList.add('open');
+      setTimeout(function(){
+        var r=wrap.getBoundingClientRect(), gap=r.bottom-(innerHeight-90);
+        if(gap>0) scrollBy({top:Math.min(gap,r.top-80),behavior:reduce?'auto':'smooth'});
+      },reduce?0:420);
+    }
     var url=location.href.split('#')[0];
 
     btn.addEventListener('click',function(){
       /* Комп'ютер: код для телефона */
       if(!isPhone){
-        show('<p>Наведіть камеру телефона на код. Сторінка відкриється на телефоні, там натисніть цю кнопку ще раз.</p><div class="m3qr" id="m3qr"></div>');
+        if(kind==='qr'&&wrap.classList.contains('open')){ close(); return; }
+        show('<p>Наведіть камеру телефона на код. Сторінка відкриється на телефоні, там натисніть цю кнопку ще раз.</p><div class="m3qr" id="m3qr"></div>','qr');
         var q=document.createElement('script'); q.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
         q.onload=function(){ var c=qrcode(0,'M'); c.addData(url); c.make(); document.getElementById('m3qr').innerHTML=c.createSvgTag({cellSize:4,margin:2,scalable:true}); };
         document.head.appendChild(q); return;
       }
       /* Instagram і Facebook не запускають камеру з примірки */
       if(inApp){
+        if(kind==='inapp'&&wrap.classList.contains('open')){ close(); return; }
         var back=url+'#view3d';
         if(isIOS){
           show('<p><b>Усередині '+inApp+' примірка не працює.</b> Відкрийте сторінку в браузері, вона відкриється одразу на цьому місці.</p>'+
             '<a class="avbtn" href="'+back.replace(/^https:/,'googlechromes:')+'">Відкрити в Chrome</a>'+
             '<p><b>Якщо у вас тільки Safari:</b></p>'+
             '<ol class="m3steps"><li>Натисніть кнопку нижче, посилання скопіюється.</li><li>Відкрийте Safari.</li><li>Торкніться рядка адреси вгорі або внизу і виберіть «Вставити й перейти».</li></ol>'+
-            '<button type="button" class="avbtn sec2" id="m3copy">Скопіювати посилання для Safari</button>');
+            '<button type="button" class="avbtn sec2" id="m3copy">Скопіювати посилання для Safari</button>','inapp');
         } else {
           show('<p><b>Усередині '+inApp+' примірка не працює.</b> Відкрийте сторінку в Chrome, вона відкриється одразу на цьому місці.</p>'+
             '<a class="avbtn" href="intent://'+back.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end">Відкрити в Chrome</a>'+
             '<p class="muted">Телефон може запитати дозвіл, натисніть «Продовжити».</p>'+
-            '<button type="button" class="avbtn sec2" id="m3copy">Скопіювати посилання</button>');
+            '<button type="button" class="avbtn sec2" id="m3copy">Скопіювати посилання</button>','inapp');
         }
         document.getElementById('m3copy').onclick=function(){ var b=this;
           function done(){ b.textContent='Посилання скопійовано'; }
