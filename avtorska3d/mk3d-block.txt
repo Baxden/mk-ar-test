@@ -25,6 +25,7 @@
 #mk-av .m3p p{margin:0}
 #mk-av .m3p .avbtn{height:52px}
 #mk-av .m3qr svg{width:168px;height:168px;display:block}
+#mk-av .m3a .avbtn,#mk-av .m3p .avbtn{white-space:normal;height:auto;min-height:56px;padding:10px 14px;line-height:1.25;text-align:center}
 #mk-av .m3steps{margin:0;padding-left:22px;display:grid;gap:6px}
 #mk-av .m3steps li{padding-left:2px}
 #mk-av .m3p .m3copy{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-align:left;cursor:pointer}
@@ -160,7 +161,7 @@
             '<button type="button" class="avbtn sec2" id="m3copy">Скопіювати посилання</button>');
         }
         document.getElementById('m3copy').onclick=function(){ var b=this;
-          function done(){ b.textContent='Скопійовано. Тепер відкрийте '+(isIOS?'Safari':'браузер')+' і вставте'; }
+          function done(){ b.textContent='Посилання скопійовано'; }
           if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(back).then(done,function(){ fallback(); }); } else fallback();
           function fallback(){ var t=document.createElement('textarea'); t.value=back; t.setAttribute('readonly',''); t.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0,back.length); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} t.remove(); if(ok) done(); else prompt('Скопіюйте посилання:',back); }
         };
