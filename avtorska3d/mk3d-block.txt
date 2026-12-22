@@ -27,6 +27,10 @@
 #mk-av .m3pw.open{grid-template-rows:1fr}
 #mk-av .m3a>.m3pw{margin-top:-12px}
 /* Варіанти кольору кнопки примірки для перевірки: ?m3btn=a|b|c */
+#mk-av .m3sw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border:1px dashed #C9C9CD;border-radius:6px;font-family:var(--f-text);font-size:14px;line-height:18px;color:var(--muted)}
+#mk-av .m3sw span{width:100%}
+#mk-av .m3sw button{font:inherit;color:var(--ink);background:#fff;border:1px solid #C9C9CD;border-radius:999px;padding:6px 12px;cursor:pointer}
+#mk-av .m3sw button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 #mk-av #m3ar.va{background:#E9E9E6;border-color:#E9E9E6;color:var(--ink)}
 #mk-av #m3ar.va:hover{background:#E1E1DD;border-color:#E1E1DD}
 #mk-av #m3ar.vb{background:#fff;border:1px solid #C9C9CD;color:var(--ink)}
@@ -118,6 +122,15 @@
   function init(){
     var stage=document.getElementById('m3stage'), hint=document.getElementById('m3hint'),
         btn=document.getElementById('m3ar'), panel=document.getElementById('m3panel'), mv=null, hintT;
+    /* ТІЛЬКИ ДЛЯ ТЕСТОВОЇ КОПІЇ: перемикач кольору кнопки. На живу сторінку не переносити. */
+    (function(){
+      var V=[['','Зараз'],['va','Сірий'],['vb','Білий з латунню'],['vc','Латунний']], cur=(btn.className.match(/\bv[abc]\b/)||[''])[0];
+      var bar=document.createElement('div'); bar.className='m3sw'; bar.innerHTML='<span>Колір кнопки (тест):</span>';
+      V.forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.textContent=v[1]; if(v[0]===cur) b.className='on';
+        b.onclick=function(){ btn.classList.remove('va','vb','vc'); if(v[0]) btn.classList.add(v[0]); [].forEach.call(bar.querySelectorAll('button'),function(x){x.className=''}); b.className='on'; };
+        bar.appendChild(b); });
+      btn.parentNode.insertBefore(bar,btn);
+    })();
 
     /* iPhone: заздалегідь підтягуємо файл примірки, коли людина вже крутить сумку або прийшла за посиланням на блок */
     var warmed=false;
