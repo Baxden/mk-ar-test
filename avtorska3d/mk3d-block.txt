@@ -158,10 +158,10 @@
     /* Своя плавна прокрутка: удвічі повільніша за вбудовану, зупиняється, щойно людина торкнулась екрана */
     function glide(dy){
       if(reduce){ scrollBy(0,dy); return; }
-      var y0=pageYOffset, t0=null, D=1200, stop=false;
+      var y0=pageYOffset, t0=null, D=Math.max(700,Math.min(1100,300+1.4*Math.abs(dy))), stop=false; /* удвічі довше за вбудовану прокрутку браузера */
       function halt(){ stop=true; }
       ['touchstart','wheel','keydown','mousedown'].forEach(function(e){ addEventListener(e,halt,{once:true,passive:true}); });
-      function ease(t){ return Math.min(1,1.001-Math.pow(2,-10*t)); } /* крива Lenis за замовчуванням */
+      function ease(t){ return -(Math.cos(Math.PI*t)-1)/2; } /* м'який розгін і м'яке гальмування */
       function step(ts){
         if(stop) return; if(t0===null) t0=ts;
         var k=Math.min(1,(ts-t0)/D); scrollTo(0,y0+dy*ease(k));
@@ -174,10 +174,11 @@
       if(!html){ close(); return; }
       if(k&&k===kind&&wrap.classList.contains('open')){ close(); return; }
       panel.innerHTML=html; kind=k||'msg'; void wrap.offsetHeight; wrap.classList.add('open');
-      setTimeout(function(){
-        var r=wrap.getBoundingClientRect(), gap=r.bottom-(innerHeight-90);
+      /* Прокрутка стартує разом із розкриттям: ціль рахуємо за кінцевою висотою панелі */
+      requestAnimationFrame(function(){
+        var r=wrap.getBoundingClientRect(), bottom=r.top+wrap.firstChild.scrollHeight, gap=bottom-(innerHeight-90);
         if(gap>0) glide(Math.min(gap,r.top-80));
-      },reduce?0:420);
+      });
     }
     var url=location.href.split('#')[0];
 
