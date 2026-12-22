@@ -26,6 +26,9 @@
 #mk-av .m3pw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.32,.72,0,1)}
 #mk-av .m3pw.open{grid-template-rows:1fr}
 #mk-av .m3a>.m3pw{margin-top:-12px}
+/* Браузер сам прокручує до #view3d під час завантаження; той самий відступ, що й у скрипта, щоб вони не тягнули сторінку в різні боки */
+#view3d{scroll-margin-top:16px}
+@media(max-width:900px){#view3d{scroll-margin-top:64px}}
 /* Кнопка примірки: світла латунна заливка, як фурнітура сумки */
 #mk-av #m3ar.vc{background:#EFE7D8;border-color:#EFE7D8;color:var(--ink)}
 #mk-av #m3ar.vc svg{color:#8C6A35}
